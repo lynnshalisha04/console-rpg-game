@@ -1,7 +1,27 @@
 #include <iostream>
+#include <limits>
 #include <string>
 
 using namespace std;
+
+bool readInt(const string& prompt, int& value, int minimum, int maximum) {
+    while (true) {
+        cout << prompt;
+        if (cin >> value) {
+            if (value >= minimum && value <= maximum) {
+                return true;
+            }
+            cout << "Invalid choice. Try again." << endl;
+        } else {
+            if (cin.eof() || cin.bad()) {
+                return false;
+            }
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "Invalid input. Please enter a number." << endl;
+        }
+    }
+}
 
 // Character Class
 class Character {
@@ -137,15 +157,16 @@ void menu() {
 }
 
 //Player menu profile setup functon
-void profileSetup(Character& player) {
+bool profileSetup(Character& player) {
     int choice;
 
     cout << "\n=== RACE SELECTION ===" << endl;
     cout << "1. Human" << endl;
     cout << "2. Elf" << endl;
     cout << "3. Dwarf" << endl;
-    cout << "Choice: ";
-    cin >> choice;
+    if (!readInt("Choice: ", choice, 1, 3)) {
+        return false;
+    }
 
     switch(choice) {
         case 1:
@@ -165,8 +186,9 @@ void profileSetup(Character& player) {
     cout << "1. Warrior" << endl;
     cout << "2. Mage" << endl;
     cout << "3. Rogue" << endl;
-    cout << "Choice: ";
-    cin >> choice;
+    if (!readInt("Choice: ", choice, 1, 3)) {
+        return false;
+    }
 
     switch(choice) {
     case 1:
@@ -185,6 +207,7 @@ void profileSetup(Character& player) {
       cout << "Invalid choice. Warrior selected.\n";
       player.chooseWarrior();
     }
+    return true;
 }
 
 //Main Function
@@ -197,17 +220,20 @@ int main() {
     getline(cin,name);
     cout<<endl;
 
-    cout<<"Enter age: ";
-    cin>>age;
+    if (!readInt("Enter age: ", age, numeric_limits<int>::min(),
+                 numeric_limits<int>::max())) {
+        return 0;
+    }
     cout<<endl;
 
     cout << "\n=== Gender SELECTION ===" << endl;
     cout << "1. Male" << endl;
     cout << "2. Female" << endl;
 
-    while(!(cin>>select)|| select == 1 || select == 2){
-        cout<<"rr"<<endl;
+    if (!readInt("Choice: ", select, 1, 2)) {
+        return 0;
     }
+    gender = select == 1 ? "Male" : "Female";
 
     cout << "\n=== PERSONALITY SELECTION ===" << endl;
     cout << "1. Bold" << endl;
@@ -216,11 +242,12 @@ int main() {
     cout << "4. Sarcastic" << endl;
     cout << "5. Compassionate" << endl;
     cout << "6. Stoic" << endl;
-    cout << "Choice: ";
-    cin >> select1;
+    if (!readInt("Choice: ", select1, 1, 6)) {
+        return 0;
+    }
 
     if(select1 == 1){
-        trait = "Male";
+        trait = "Bold";
     }else if(select1 == 2){
         trait = "Cautious";
     }else if(select1 == 3){
@@ -241,8 +268,9 @@ int main() {
 
     menu();
 
-    cout << "Choice:\t";
-    cin >> select;
+    if (!readInt("Choice:\t", select, 1, 5)) {
+        break;
+    }
 
     switch (select) {
         case 1:
@@ -250,7 +278,9 @@ int main() {
             break;
 
         case 2:
-            profileSetup(player1);
+            if (!profileSetup(player1)) {
+                return 0;
+            }
             break;
 
         case 3:
